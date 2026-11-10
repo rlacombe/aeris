@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AERIS: A Research Agent for Air-Pollution Exposure Assessment | GenAI4Health @ NeurIPS 2026</title>
+  <meta name="description" content="Towards Autonomous Environmental Health: AERIS is an open-source research harness that gives coding agents the domain tools to reconstruct air-pollution exposure from public monitors across 9 published environmental epidemiology studies." />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --surface: #f8f9fa;
+      --surface-alt: #f1f3f4;
+      --border: #dadce0;
+      --text: #202124;
+      --text-secondary: #5f6368;
+      --accent: #0b7a75;
+      --accent-dark: #085a56;
+      --accent-light: #e6f4f3;
+      --accent-border: #b6dedb;
+      --blue: #1c78d8;
+      --blue-light: #e8f0fe;
+      --blue-dark: #174ea6;
+      --plum: #7d2982;
+      --coral: #c8553d;
+      --green: #137333;
+      --green-light: #e6f4ea;
+      --radius: 12px;
+      --shadow-sm: 0 1px 3px rgba(60,64,67,0.08), 0 1px 2px rgba(60,64,67,0.06);
+      --shadow-md: 0 4px 12px rgba(60,64,67,0.10), 0 1px 3px rgba(60,64,67,0.06);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .container {
+      max-width: 1000px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Hero Header */
+    header.hero {
+      padding: 64px 0 44px;
+      text-align: center;
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(180deg, #f3faf9 0%, #ffffff 100%);
+    }
+
+    .venue-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-light);
+      color: var(--accent-dark);
+      border: 1px solid var(--accent-border);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      margin-bottom: 20px;
+    }
+
+    h1.paper-title {
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: clamp(1.9rem, 3.8vw, 2.85rem);
+      font-weight: 600;
+      line-height: 1.18;
+      color: var(--text);
+      max-width: 880px;
+      margin: 0 auto 20px;
+      letter-spacing: -0.015em;
+    }
+
+    .authors {
+      font-size: 1.08rem;
+      font-weight: 500;
+      color: var(--text);
+      margin-bottom: 6px;
+    }
+
+    .authors sup {
+      font-size: 0.72em;
+      color: var(--text-secondary);
+      margin-left: 1px;
+    }
+
+    .authors a {
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .authors a:hover {
+      text-decoration: underline;
+    }
+
+    .author-sep {
+      color: #bdc1c6;
+      margin: 0 0.45rem;
+    }
+
+    .affiliation {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      margin-bottom: 4px;
+    }
+
+    .emails {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+      margin-bottom: 28px;
+    }
+
+    .cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 40px;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 20px;
+      border-radius: 999px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      text-decoration: none;
+      transition: all 0.15s ease;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .btn:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-md);
+      border-color: #bdc1c6;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
+    }
+
+    /* Metric Strip */
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-top: 12px;
+      text-align: left;
+    }
+
+    .metric-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .metric-card .value {
+      font-size: 1.6rem;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-bottom: 4px;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .metric-card .label {
+      font-size: 0.86rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .metric-card .sub {
+      font-size: 0.78rem;
+      color: var(--text-secondary);
+      line-height: 1.45;
+    }
+
+    /* Sections */
+    section {
+      padding: 52px 0;
+      border-bottom: 1px solid var(--border);
+    }
+
+    section:last-of-type {
+      border-bottom: none;
+    }
+
+    h2.section-title {
+      font-family: 'Source Serif 4', Georgia, serif;
+      font-size: 1.75rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+      color: var(--text);
+      letter-spacing: -0.01em;
+    }
+
+    p.lead {
+      font-size: 0.98rem;
+      color: #3c4043;
+      margin-bottom: 16px;
+      line-height: 1.7;
+    }
+
+    .abstract-body p {
+      font-size: 0.95rem;
+      color: #3c4043;
+      line-height: 1.72;
+      margin-bottom: 14px;
+    }
+
+    .abstract-body p:last-child {
+      margin-bottom: 0;
+    }
+
+    .figure-card {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin: 24px 0;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .figure-card img {
+      width: 100%;
+      height: auto;
+      display: block;
+      border-radius: 6px;
+      margin: 0 auto;
+    }
+
+    .figure-card.narrow img {
+      max-width: 760px;
+    }
+
+    .figure-caption {
+      margin-top: 14px;
+      font-size: 0.88rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .figure-caption strong {
+      color: var(--text);
+    }
+
+    .figure-caption code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84em;
+      background: var(--surface-alt);
+      padding: 1px 5px;
+      border-radius: 4px;
+    }
+
+    /* Workflow Grid */
+    .workflow-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 14px;
+      margin-top: 20px;
+    }
+
+    .workflow-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .workflow-step .step-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 4px;
+    }
+
+    .workflow-step h3 {
+      font-size: 0.96rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      color: var(--text);
+    }
+
+    .workflow-step p {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.52;
+    }
+
+    .workflow-step code {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.86em;
+      background: var(--surface-alt);
+      padding: 1px 4px;
+      border-radius: 4px;
+    }
+
+    /* Two-column cards */
+    .two-col {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-top: 20px;
+    }
+
+    @media (max-width: 760px) {
+      .two-col {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 22px;
+    }
+
+    .info-card h3 {
+      font-size: 1.05rem;
+      font-weight: 600;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-card p, .info-card li {
+      font-size: 0.92rem;
+      color: #3c4043;
+    }
+
+    .info-card ul {
+      padding-left: 18px;
+      margin-top: 8px;
+    }
+
+    .info-card li {
+      margin-bottom: 6px;
+    }
+
+    /* Data Table */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 20px;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9rem;
+    }
+
+    th, td {
+      padding: 12px 16px;
+      text-align: left;
+      border-bottom: 1px solid var(--border);
+    }
+
+    th {
+      background: var(--surface);
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    tr:last-child td {
+      border-bottom: none;
+    }
+
+    tr.highlight-row {
+      background: var(--accent-light);
+      font-weight: 600;
+    }
+
+    .num {
+      text-align: right;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+    }
+
+    .gain-pos {
+      color: var(--accent-dark);
+      font-weight: 600;
+    }
+
+    /* Code & BibTeX */
+    .code-box {
+      position: relative;
+      background: #1e293b;
+      color: #f8fafc;
+      border-radius: var(--radius);
+      padding: 20px 24px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.84rem;
+      line-height: 1.6;
+      overflow-x: auto;
+      margin-top: 14px;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255,255,255,0.12);
+      color: #ffffff;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 6px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      font-family: 'Inter', sans-serif;
+      font-weight: 500;
+    }
+
+    .copy-btn:hover {
+      background: rgba(255,255,255,0.22);
+    }
+
+    .ack-note {
+      max-width: 860px;
+      margin: 0 auto 14px;
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    footer {
+      padding: 36px 0 56px;
+      text-align: center;
+      color: var(--text-secondary);
+      font-size: 0.86rem;
+      border-top: 1px solid var(--border);
+    }
+
+    footer a {
+      color: inherit;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="hero">
+    <div class="container">
+      <div class="venue-badge">GenAI for Health Workshop @ NeurIPS 2026 &middot; Sydney</div>
+      <h1 class="paper-title">Towards Autonomous Environmental Health: AERIS, a Research Agent for Air-Pollution Exposure Assessment</h1>
+      <div class="authors">
+        <a href="https://romainlacombe.com" target="_blank" rel="noopener">Romain Lacombe</a><sup>1</sup><span class="author-sep">&middot;</span>
+        Ziv Lautman<sup>1</sup><span class="author-sep">&middot;</span>
+        Nadav Efrat<sup>2</sup><span class="author-sep">&middot;</span>
+        Yougeng Lu<sup>1</sup><span class="author-sep">&middot;</span>
+        Michael P. Snyder<sup>1</sup>
+      </div>
+      <div class="affiliation">
+        <sup>1</sup>Stanford University &nbsp;&middot;&nbsp; <sup>2</sup>University of Illinois Urbana-Champaign
+      </div>
+      <div class="emails">
+        {rlacombe, lautman, yougengl, mpsnyder}@stanford.edu, nefrat2@illinois.edu
+      </div>
+
+      <div class="cta-row">
+        <a href="aeris-paper.pdf" class="btn btn-primary" target="_blank">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+          Read Paper (PDF)
+        </a>
+        <a href="https://github.com/rlacombe/aeris" class="btn" target="_blank" rel="noopener">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 19c-5 1.5-5-2.5-7-3m14 6v-3.87a3.37 3.37 0 0 0-.94-2.61c3.14-.35 6.44-1.54 6.44-7A5.44 5.44 0 0 0 20 4.77 5.07 5.07 0 0 0 19.91 1S18.73.65 16 2.48a13.38 13.38 0 0 0-7 0C6.27.65 5.09 1 5.09 1A5.07 5.07 0 0 0 5 4.77a5.44 5.44 0 0 0-1.5 3.78c0 5.42 3.3 6.61 6.44 7A3.37 3.37 0 0 0 9 18.13V22"/></svg>
+          Code &amp; MCP Server (GitHub)
+        </a>
+        <a href="https://huggingface.co/datasets/rlacombe/aeris" class="btn" target="_blank" rel="noopener">
+          <span>&#129303;</span> Benchmark &amp; Traces (HF)
+        </a>
+        <a href="#bibtex" class="btn">
+          BibTeX Citation
+        </a>
+      </div>
+
+      <div class="figure-card" style="margin: 0; text-align: left;">
+        <img src="assets/aeris_architecture.svg" alt="AERIS architecture and operating modes" />
+        <div class="figure-caption">
+          <strong>Figure 1: AERIS architecture and operating modes.</strong> In interactive or self-driving mode, a command-line agent (Codex, Claude Code, Antigravity, or any MCP host) loads study data, queries ambient sources, and computes exposure through the AERIS skill and local MCP tool server while preserving study tables, manifests, and provenance records in a durable <code>.aeris</code> workspace.
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Abstract -->
+    <section id="abstract">
+      <h2 class="section-title">Abstract</h2>
+      <div class="abstract-body">
+        <p>
+          Air pollution harms human health and contributes to millions of deaths each year, yet many public-health studies omit it even when they record the locations and dates needed to estimate exposure. We introduce <strong>AERIS (Airborne Exposure Research &amp; Investigation System)</strong>, a research harness that gives coding agents the domain tools to link cohort locations and time windows to public air-quality records.
+        </p>
+        <p>
+          To evaluate the system on a complete scientific workflow, we introduce <em>source-substitution reanalysis</em>: reconstructing a published study's pollution exposure from independent public measurements, linking it to health outcomes, and re-estimating the health effects. Screening 18,919 papers yielded nine published studies with open health data, reproducible statistical models, and sufficient air-quality coverage. Across these studies, the pipeline processed <strong>1.85 million monitor observations</strong> into <strong>20,568 area-time exposure estimates</strong> and <strong>14 pollution&ndash;health comparisons</strong> across four pollutants.
+        </p>
+        <p>
+          With researcher review, reconstructed estimates matched the direction of all seven published positive associations, with a median study-level log-effect difference of <strong>0.040</strong>. Across three autonomous campaigns, self-driving AERIS completed <strong>23 of 27 reanalyses</strong> compared with <strong>7 of 27</strong> for the same model without the harness. For any study with location and time records, AERIS turns air-pollution exposure assessment into an auditable agent workflow, charting a path toward autonomous environmental health.
+        </p>
+      </div>
+    </section>
+
+    <!-- Add Air-Pollution Exposure to Any Cohort Study -->
+    <section id="workflow">
+      <h2 class="section-title">Add Air-Pollution Exposure to Any Cohort Study</h2>
+      <p class="lead">
+        Any clinical or public-health study that records where participants lived, visited, or moved&mdash;and when&mdash;already has what it needs to account for the air they breathed. AERIS equips your coding agent (Codex, Claude Code, or Antigravity) to handle the air-quality data engineering and return an analysis-ready exposure variable with every scientific choice documented for review.
+      </p>
+
+      <div class="workflow-grid">
+        <div class="workflow-step">
+          <div class="step-num">01 &middot; Any Cohort</div>
+          <h3>Addresses, Regions, or GPS Routes</h3>
+          <p>Works with residential addresses, ZIP codes, counties or countries, and wearable or smartphone mobility trajectories across PM<sub>2.5</sub>, PM<sub>10</sub>, NO<sub>2</sub>, and O<sub>3</sub>.</p>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">02 &middot; Automatic Exposure</div>
+          <h3>Public Monitors &amp; Hyperlocal Models</h3>
+          <p>Finds the right air-quality sources (OpenAQ, national regulator networks, PurpleAir, and global air-quality maps), checks coverage, and builds the exposure table for your cohort.</p>
+        </div>
+        <div class="workflow-step">
+          <div class="step-num">03 &middot; Always Auditable</div>
+          <h3>Interactive or Self-Driving</h3>
+          <p>Review key scientific choices interactively or run autonomously end to end. Every station, coverage check, and modeling decision is saved in a reproducible workspace.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Source-Substitution Reanalysis Benchmark -->
+    <section id="benchmark">
+      <h2 class="section-title">Source-Substitution Reanalysis Benchmark</h2>
+      <p class="lead">
+        To evaluate AERIS end to end rather than on isolated tool calls, we screened <strong>18,919 PubMed and OpenAlex records</strong> via two independent discovery routes to identify published environmental epidemiology studies with open health data, reproducible models, and sufficient historical air-quality coverage.
+      </p>
+
+      <div class="figure-card">
+        <img src="assets/study_pipeline_funnel.svg" alt="Study-selection funnel from 18,919 records to 9 completed reanalyses" />
+        <div class="figure-caption">
+          <strong>Figure 2: Study-selection funnel.</strong> Two parallel screening routes across 18,919 PubMed and OpenAlex records yielded 21 unique candidates, 14 eligible attempts, and 9 completed same-pollutant reanalyses spanning four pollutants (PM<sub>2.5</sub>, PM<sub>10</sub>, NO<sub>2</sub>, and O<sub>3</sub>) across five countries and the OECD.
+        </div>
+      </div>
+
+      <p class="lead">
+        Across the nine completed reanalyses, AERIS harmonized <strong>1,847,519 monitor observations</strong> from 705 monitor&ndash;study associations into <strong>20,568 area&ndash;time exposure estimates</strong> and <strong>14 pollution&ndash;health comparisons</strong>. With researcher review, AERIS recovered every published positive direction (7/7), achieved a median study-level absolute log-effect difference of <strong>0.040</strong> (&approx;1.04&times; factor), a geometric mean ratio of <strong>0.998</strong>, and a study-level Pearson correlation of <strong><em>r</em> = 0.834</strong>.
+      </p>
+
+      <div class="figure-card narrow">
+        <img src="assets/effect_calibration.svg" alt="Effect-size calibration across 14 contrasts" />
+        <div class="figure-caption">
+          <strong>Figure 3: Effect-size calibration across 14 pollution&ndash;health contrasts.</strong> Published vs. AERIS odds and rate ratios on log<sub>2</sub> axes. Reconstructed estimates track published effect magnitudes closely across four pollutants (median |&Delta; log R| = 0.040, geometric mean ratio = 0.998, Pearson <em>r</em> = 0.834).
+        </div>
+      </div>
+    </section>
+
+    <!-- Autonomy & Harness Ablation -->
+    <section id="autonomy">
+      <h2 class="section-title">Autonomy Controls &amp; Harness Ablation</h2>
+      <p class="lead">
+        To separate the contribution of the AERIS harness from both the underlying foundation model and human researcher supervision, we ran two matched zero-intervention controls across three independent nine-study campaigns (54 total clean-room trajectories): <strong>self-driving AERIS</strong> and a <strong>raw-agent ablation</strong> using the exact same model (Codex CLI / GPT-5.6 Terra) without AERIS tools or instructions.
+      </p>
+
+      <div class="figure-card">
+        <img src="assets/autonomy_comparison.svg" alt="Autonomy and harness ablation comparison across campaigns" />
+        <div class="figure-caption">
+          <strong>Figure 4: Autonomy and harness ablation across nine benchmark studies.</strong> <strong>(a)</strong> Fitted studies completed per nine-study campaign across AERIS with researcher review (9/9), self-driving AERIS (7.7 &plusmn; 1.5; campaigns C1&ndash;C3: 8, 9, 6), and the raw-agent ablation (2.3 &plusmn; 1.2; campaigns C1&ndash;C3: 3, 3, 1). <strong>(b)</strong> Pooled median study-level absolute log-effect difference |&Delta; log R| among comparable fits (left) and study-level Pearson correlation <em>r</em> by campaign (right).
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Evaluation Metric</th>
+              <th class="num">AERIS + Review</th>
+              <th class="num">Self-Driving AERIS (3&times;)</th>
+              <th class="num">Raw Agent Without AERIS (3&times;)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="highlight-row">
+              <td>Fitted Studies per Campaign</td>
+              <td class="num gain-pos">9 / 9 (100%)</td>
+              <td class="num">7.7 &plusmn; 1.5 (23 / 27)</td>
+              <td class="num">2.3 &plusmn; 1.2 (7 / 27)</td>
+            </tr>
+            <tr>
+              <td>AERIS Exposure &amp; Provenance Record</td>
+              <td class="num"><strong>9 / 9</strong></td>
+              <td class="num">26 / 27</td>
+              <td class="num">0 / 27</td>
+            </tr>
+            <tr>
+              <td>Published Positive Direction Retained</td>
+              <td class="num"><strong>7 / 7</strong></td>
+              <td class="num">11 / 16</td>
+              <td class="num">3 / 4</td>
+            </tr>
+            <tr>
+              <td>Published Null / No-Evidence Retained</td>
+              <td class="num"><strong>4 / 7</strong> (all OECD)</td>
+              <td class="num">14 / 21</td>
+              <td class="num">3 / 3</td>
+            </tr>
+            <tr>
+              <td>Median Study-Level |&Delta; log R|</td>
+              <td class="num"><strong>0.040</strong> (~1.04&times;)</td>
+              <td class="num">0.169 (~1.18&times;)</td>
+              <td class="num">0.073 (7 fits; 20 stopped)</td>
+            </tr>
+            <tr>
+              <td>Study-Level Pearson <em>r</em> by Campaign</td>
+              <td class="num"><strong>0.834</strong></td>
+              <td class="num">0.507 / 0.091 / &minus;0.170</td>
+              <td class="num">0.016 / &minus;0.675 / &mdash;</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Quickstart & Citation -->
+    <section id="bibtex">
+      <h2 class="section-title">Quickstart &amp; Citation</h2>
+      <p class="lead">Install AERIS locally and launch it with your preferred command-line agent:</p>
+      <div class="code-box">
+        <button class="copy-btn" onclick="copyCode('quickstart-content', 'copy-qs-btn')" id="copy-qs-btn">Copy</button>
+<pre id="quickstart-content">git clone https://github.com/rlacombe/aeris.git &amp;&amp; cd aeris
+pip install -e ".[all]"
+export OPENAQ_API_KEY="your_openaq_key"
+
+# Launch with Codex, Claude Code, or Antigravity
+./aeris.sh --agent codex</pre>
+      </div>
+
+      <p class="lead" style="margin-top:28px;">If you use AERIS or the source-substitution reanalysis benchmark in your research, please cite:</p>
+      <div class="code-box">
+        <button class="copy-btn" onclick="copyCode('bibtex-content', 'copy-bib-btn')" id="copy-bib-btn">Copy BibTeX</button>
+<pre id="bibtex-content">@inproceedings{lacombe2026aeris,
+  title     = {Towards Autonomous Environmental Health: AERIS, a Research Agent for Air-Pollution Exposure Assessment},
+  author    = {Lacombe, Romain and Lautman, Ziv and Efrat, Nadav and Lu, Yougeng and Snyder, Michael P.},
+  booktitle = {The Third Workshop on GenAI for Health at NeurIPS 2026},
+  year      = {2026},
+  url       = {https://romainlacombe.com/aeris/}
+}</pre>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <p class="ack-note">
+        <strong>Acknowledgments:</strong> We thank <a href="https://openaq.org" target="_blank" rel="noopener">OpenAQ</a> and public monitoring agencies worldwide (including U.S. EPA AirNow, EEA, Arpae Emilia-Romagna, ARPA Lazio, CETESB, IEMA, and PurpleAir), as well as Google, AccuWeather / Plume Labs, Open-Meteo, OpenStreetMap, geoBoundaries, and the study authors whose open datasets made source-substitution reanalysis possible.
+      </p>
+      AERIS &middot; GenAI for Health Workshop @ NeurIPS 2026 &middot;
+      <a href="https://github.com/rlacombe/aeris" target="_blank" rel="noopener">GitHub</a> &middot;
+      <a href="https://huggingface.co/datasets/rlacombe/aeris" target="_blank" rel="noopener">Hugging Face</a> &middot;
+      <a href="https://romainlacombe.com">romainlacombe.com</a>
+    </div>
+  </footer>
+
+  <script>
+    function copyCode(elementId, btnId) {
+      const text = document.getElementById(elementId).innerText;
+      navigator.clipboard.writeText(text).then(() => {
+        const btn = document.getElementById(btnId);
+        const orig = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => { btn.textContent = orig; }, 1800);
+      });
+    }
+  </script>
+</body>
+</html>
