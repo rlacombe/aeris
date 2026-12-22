@@ -3,12 +3,13 @@
 ![Python](https://img.shields.io/badge/python-3.9+-blue.svg)
 ![License](https://img.shields.io/badge/license-MIT-green.svg)
 [![Hugging Face Dataset](https://img.shields.io/badge/%F0%9F%A4%97%20Dataset-rlacombe%2Faeris-yellow)](https://huggingface.co/datasets/rlacombe/aeris)
-[![Documentation](https://img.shields.io/badge/docs-rlacombe.github.io%2Faeris-teal)](https://rlacombe.github.io/aeris/)
+[![Project Page](https://img.shields.io/badge/project-romainlacombe.com%2Faeris-teal)](https://romainlacombe.com/aeris/)
+[![NeurIPS 2026 Poster](https://img.shields.io/badge/NeurIPS%202026-Poster%20(A1%20PDF)-0f6d66)](docs/assets/AERIS_NeurIPS_2026_Poster_A1.pdf)
 
-A provider-neutral research harness and Model Context Protocol (MCP) server for air-pollution exposure assessment and environmental-health research. AERIS gives coding agents the domain tools to link cohort locations and time windows to public air-quality records, complete with coverage diagnostics, causal-design records, and an auditable decision log.
+A provider-neutral research harness and Model Context Protocol (MCP) server for air-pollution exposure assessment and environmental-health research. AERIS gives coding agents the domain tools to link cohort locations and time windows to public air-quality records, complete with coverage diagnostics, provenance manifests, and an auditable decision log.
 
 <p align="center">
-  <img src="docs/assets/aeris_architecture.svg" alt="AERIS System Architecture" width="100%">
+  <img src="docs/assets/aeris_architecture.png" alt="AERIS System Architecture" width="100%">
 </p>
 
 ## Overview
@@ -28,11 +29,11 @@ The complete source-substitution reanalysis benchmark from our paper (*Towards A
 - **Upstream provider attribution** (`evals/OPENAQ_ATTRIBUTION_MANIFEST.md`): Station- and provider-level attribution and license audit across all fitted studies.
 
 <p align="center">
-  <img src="docs/assets/effect_calibration.svg" alt="AERIS Effect Calibration Across 14 Contrasts" width="82%">
+  <img src="docs/assets/effect_calibration.png" alt="AERIS Effect Calibration Across 14 Contrasts" width="76%">
 </p>
 
 <p align="center">
-  <img src="docs/assets/autonomy_comparison.svg" alt="AERIS Autonomy and Harness Ablation Comparison" width="100%">
+  <img src="docs/assets/autonomy_comparison.png" alt="AERIS Autonomy and Harness Ablation Comparison" width="100%">
 </p>
 
 ## The AERIS Agent
